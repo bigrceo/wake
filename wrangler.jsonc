@@ -1,0 +1,11 @@
+{
+  "name": "wake",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*"], "html_handling": "drop-trailing-slash" },
+  "durable_objects": { "bindings": [{ "name": "WAKE", "class_name": "Wake" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Wake"] }],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}
