@@ -83,8 +83,8 @@ export const Post = () => (
       <Bands k={I(f, [0, 20], [1, 0], Easing.linear)} color={BG} />
       <svg viewBox="0 0 64 64" width={300} height={300} style={{ transform: `scale(${I(f, [10, 40], [0.4, 1])}) translateY(${I(f, [10, 50], [60, 0])}px)` }}><g fill={DARK}><path d="M32 4 44 22H20z" /><path d="M32 26 58 60H48L32 39 16 60H6z" opacity=".85" /><path d="M32 44 40 56H24z" opacity=".55" /></g></svg>
       <div style={{ marginTop: 40 }}><Scr f={f} at={30} t="WAKE" size={150} color={DARK} /></div>
-      <div style={{ marginTop: 18 }}><Scr f={f} at={60} t="Your agent tails the top Hyperliquid wallets, live." size={46} color={DARK} style={{ fontFamily: S, fontWeight: 600, letterSpacing: -1 }} /></div>
-      <div style={{ marginTop: 14 }}><Scr f={f} at={110} t="On Elysium." size={46} color={BG} style={{ fontFamily: S, fontWeight: 600, letterSpacing: -1 }} /></div>
+      <div style={{ marginTop: 18 }}><Scr f={f} at={60} t="Your agent tails the top Hyperliquid wallets." size={46} color={DARK} style={{ fontFamily: S, fontWeight: 600, letterSpacing: -1 }} /></div>
+      <div style={{ marginTop: 14 }}><Scr f={f} at={110} t="wakehl.xyz" size={64} color={BG} style={{ fontFamily: S, fontWeight: 600, letterSpacing: -1 }} /></div>
     </AbsoluteFill>)}</Seq>
   </AbsoluteFill>
 );
