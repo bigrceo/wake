@@ -10,28 +10,40 @@ const pct = n => n == null ? '<span class="mut">…</span>' : (n * 100).toFixed(
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? Math.max(1, s | 0) + 's' : s < 3600 ? (s / 60 | 0) + 'm' : s < 86400 ? (s / 3600 | 0) + 'h' : (s / 86400 | 0) + 'd'; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+const hue = a => parseInt(a.slice(2, 8), 16) % 360;
+const av = a => `<i style="background:conic-gradient(from ${hue(a)}deg,hsl(${hue(a)} 80% 60%),hsl(${(hue(a) + 90) % 360} 70% 45%),hsl(${hue(a)} 80% 60%))"></i>`;
 function feedHTML(evs, emptyText) {
   if (!evs.length) return `<li class="empty">${emptyText}</li>`;
   return evs.slice(0, 80).map(e => {
-    const what = e.k === 'tail' ? `<b>${short(e.who)}</b> started tailing <a href="/w?a=${e.leader}">${short(e.leader)}</a> at ${esc(e.note)}`
-      : e.k === 'lead' ? `<a href="/w?a=${e.who}">${short(e.who)}</a> <span class="${e.side === 'BUY' ? 'up' : 'down'}">${e.side}</span> ${e.coin}`
-      : `<b>${short(e.who)}</b> <span class="${e.side === 'BUY' ? 'up' : 'down'}">${e.side}</span> ${e.coin} <small>copying <a href="/w?a=${e.leader}">${short(e.leader)}</a>${e.note ? ' · ' + esc(e.note) : ''}</small>`;
-    const label = { tail: 'NEW', lead: 'LEADER', copy: 'COPY', fail: 'FAILED', skip: 'SKIP' }[e.k];
-    return `<li><span><span class="k ${e.k}">${label}</span><br><time>${ago(e.t)}</time></span><span>${what}</span><span>${e.usd ? usd(e.usd) : ''}${e.px ? `<small>@ ${(+e.px).toPrecision(5)}</small>` : ''}</span></li>`;
+    const sd = e.side ? `<span class="${e.side === 'BUY' ? 'up' : 'down'}">${e.side === 'BUY' ? 'Buy' : 'Sell'}</span>` : '';
+    const what = e.k === 'tail' ? `<a href="/w?a=${e.who}">${short(e.who)}</a> started tailing <a href="/w?a=${e.leader}">${short(e.leader)}</a> at ${esc(e.note)}`
+      : e.k === 'lead' ? `<a href="/w?a=${e.who}">${short(e.who)}</a> ${sd} ${e.coin}`
+      : `<a href="/w?a=${e.who}">${short(e.who)}</a> ${sd} ${e.coin}`;
+    const label = { tail: 'New agent', lead: 'Leader', copy: 'Copy', fail: 'Failed', skip: 'Skipped' }[e.k];
+    const sub = e.k === 'copy' || e.k === 'fail' || e.k === 'skip' ? `copying ${short(e.leader)}${e.note ? ' · ' + esc(e.note) : ''}` : e.px ? `@ ${(+e.px).toPrecision(5)}` : '';
+    return `<li><span class="k ${e.k}">${label}</span><time>${ago(e.t)} ago</time><span>${what}</span><span>${e.usd ? usd(e.usd) : ''}</span>${sub ? `<small style="grid-column:1/-1">${sub}</small>` : ''}</li>`;
   }).join('');
+}
+function reveal() {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  const c = $('cells'); if (c) for (let i = 0; i < 26; i++) { const b = document.createElement('b'); b.style.left = (Math.floor(Math.random() * 26) * 56 + 1) + 'px'; b.style.top = (Math.floor(Math.random() * 14) * 56 + 1) + 'px'; b.style.animationDelay = (Math.random() * 6).toFixed(2) + 's'; c.appendChild(b); }
 }
 
 /* -------- home -------- */
 async function home() {
+  reveal();
   let rows = [], sort = 'month';
   const draw = () => {
-    const r = [...rows].sort((a, b) => b[sort] - a[sort]).slice(0, 50);
-    $('pnlH').textContent = 'PnL ' + { month: '30D', week: '7D', day: '24H', all: 'ALL' }[sort];
-    $('rows').innerHTML = r.length ? r.map((w, i) => `<tr><td class="rank">${i + 1}</td><td><a href="/w?a=${w.a}"><span class="addr">${short(w.a)}</span>${w.name ? `<span class="nm">${esc(w.name)}</span>` : ''}</a></td><td>${usd(w.eq)}</td><td class="${cls(w[sort])}">${usd(w[sort], 1)}</td><td class="hide-m ${cls(w.roi)}">${(w.roi * 100).toFixed(1)}%</td><td class="hide-m">${pct(w.win)}</td><td class="hide-m mut">${usd(w.vlm)}</td><td><a class="go" href="/w?a=${w.a}#tail">TAIL</a></td></tr>`).join('')
-      : `<tr><td colspan="8" class="mut">Ranking the leaderboard… first scan takes about a minute.</td></tr>`;
+    const r = [...rows].sort((a, b) => b[sort] - a[sort]).slice(0, 60);
+    $('pnlH').textContent = 'PnL ' + { month: '30D', week: '7D', day: '24H', all: 'All' }[sort];
+    $('rows').innerHTML = r.length ? r.map((w, i) => `<tr><td class="rank">${i + 1}</td><td><a class="who" href="/w?a=${w.a}">${av(w.a)}<span><b>${w.name ? esc(w.name) : short(w.a)}</b><small>${w.name ? short(w.a) : 'ROI ' + (w.roi * 100).toFixed(0) + '% · 30D'}</small></span></a></td><td class="hide-m">${usd(w.eq)}</td><td class="${cls(w[sort])}">${usd(w[sort], 1)}</td><td class="hide-m">${pct(w.win)}</td><td><a class="tailb" href="/w?a=${w.a}#tail">Tail</a></td></tr>`).join('')
+      : `<tr><td colspan="6" class="mut">Ranking the leaderboard… the first scan takes about a minute.</td></tr>`;
+    const top = [...rows].sort((a, b) => b.month - a.month).slice(0, 14);
+    if (top.length && !$('mq').childElementCount) { const h = top.map(w => `<a href="/w?a=${w.a}">${av(w.a)}${w.name ? esc(w.name) : short(w.a)} <span class="up">${usd(w.month, 1)}</span></a>`).join(''); $('mq').innerHTML = h + h; }
   };
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { sort = b.dataset.s; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
-  const loadBoard = async () => { try { const d = await api('/api/board'); rows = d.rows; $('sRanked').textContent = rows.length || '…'; if (d.at) $('boardFoot').innerHTML = $('boardFoot').innerHTML.replace(/ Updated.*$/, '') + ` Updated ${ago(d.at)} ago.`; draw(); if (!rows.length) setTimeout(loadBoard, 8000); } catch { setTimeout(loadBoard, 5000); } };
+  const loadBoard = async () => { try { const d = await api('/api/board'); rows = d.rows; $('sRanked').textContent = rows.length || '…'; if (d.at) $('boardAt').textContent = `Live · ranked ${ago(d.at)} ago`; draw(); if (!rows.length) setTimeout(loadBoard, 8000); } catch { setTimeout(loadBoard, 5000); } };
   const loadFeed = async () => { try { const f = await api('/api/feed'); $('feed').innerHTML = feedHTML(f, 'Watching the top wallets. Moves over $1K show here as they land.'); } catch {} };
   const loadStats = async () => { try { const s = await api('/api/stats'); $('sAgents').textContent = s.agents; $('sCopies').textContent = s.copies; $('sLeaders').textContent = s.leaders; } catch {} };
   loadBoard(); loadFeed(); loadStats();

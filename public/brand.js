@@ -16,6 +16,7 @@ const GI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" 
 const social=()=>(b.x?`<a href="${b.x}" target="_blank" rel="noopener" aria-label="On X">${XI}</a>`:'')+(b.github?`<a href="${b.github}" target="_blank" rel="noopener" aria-label="On GitHub">${GI}</a>`:'');
 d.documentElement.style.setProperty('--signal',b.accent);
 const apply=()=>{d.title=d.title.replace(/BRAND/g,b.name);
+for(const el of d.querySelectorAll('[data-brand-href]')){const v=b[el.dataset.brandHref];if(v)el.href=v}
 for(const el of d.querySelectorAll('[data-gh]')){el.href=b.github;el.target='_blank';el.rel='noopener'}
 for(const el of d.querySelectorAll('[data-ca-inline]'))if(b.ca){el.textContent=b.ca;el.className='sf-ca'}
 for(const el of d.querySelectorAll('[data-brand]'))el.textContent=b[el.dataset.brand]||el.textContent;
