@@ -2,7 +2,7 @@
 window.BRAND={
   name:'WAKE',
   ticker:'WAKE',
-  tagline:'Your agent tails the top Hyperliquid wallets, live.',
+  tagline:'Your agent tails the top Hyperliquid wallets. Non-custodial, on Elysium.',
   accent:'#4FA3FF',
   x:'https://x.com/wake_hl',
   github:'https://github.com/bigrceo/wake',
@@ -16,6 +16,8 @@ const GI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" 
 const social=()=>(b.x?`<a href="${b.x}" target="_blank" rel="noopener" aria-label="On X">${XI}</a>`:'')+(b.github?`<a href="${b.github}" target="_blank" rel="noopener" aria-label="On GitHub">${GI}</a>`:'');
 d.documentElement.style.setProperty('--signal',b.accent);
 const apply=()=>{d.title=d.title.replace(/BRAND/g,b.name);
+for(const el of d.querySelectorAll('[data-gh]')){el.href=b.github;el.target='_blank';el.rel='noopener'}
+for(const el of d.querySelectorAll('[data-ca-inline]'))if(b.ca){el.textContent=b.ca;el.className='sf-ca'}
 for(const el of d.querySelectorAll('[data-brand]'))el.textContent=b[el.dataset.brand]||el.textContent;
 for(const el of d.querySelectorAll('.brand'))if(!el.querySelector('.logo'))el.insertAdjacentHTML('afterbegin',b.logo);
 for(const el of d.querySelectorAll('[data-social]'))el.innerHTML=social();
